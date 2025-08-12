@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ms" data-lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="content-language" content="ms">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Glow & Go - Servis pembersihan rumah dan pejabat, mengecat, dan membaiki sistem paip air dengan pasukan profesional dan peralatan moden. Tempah sekarang!">
+  <meta name="keywords" content="servis pembersihan, pembersihan rumah, pembersihan pejabat, mengecat, membaiki paip air, Glow & Go, Malaysia">
+  <meta name="author" content="Glow & Go">
+  <meta name="robots" content="index, follow">
+  <title>Glow & Go - Servis Pembersihan, Mengecat & Paip Air</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+
+<style>
+    :root{
+      --primary:#1877f2;--primary-light:#42a5f5;--primary-lighter:#93c5fd;
+      --secondary:#facc15;--secondary-light:#fde047;
+      --accent:#f8fafc;--accent-dark:#f1f5f9;
+      --text:#1f2937;--text-light:#4b5563;
+      --success:#22c55e;--danger:#ef4444;
+      --radius:12px;--radius-lg:16px;
+      --shadow:0 10px 20px rgba(0,0,0,.1);
+      --shadow-md:0 4px 12px rgba(0,0,0,.08);
+      --shadow-lg:0 15px 30px rgba(0,0,0,.15);
+      --gradient:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);
+      --glass:rgba(255,255,255,.85);--glass-border:rgba(255,255,255,.2)
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Poppins',sans-serif;background:var(--accent);color:var(--text);line-height:1.6;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+
+/* Enhanced Header for Mobile */
+header{background:var(--gradient);color:#fff;padding:0.8rem 5vw;position:sticky;top:0;z-index:1000;box-shadow:var(--shadow)}
+    nav{display:flex;align-items:center;justify-content:space-between;max-width:1400px;margin:0 auto}
+    
+    /* Enhanced Logo with Wave Animation */
+    .logo{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;display:flex;align-items:center;gap:.5rem;letter-spacing:.2px;position:relative}
+    .logo::before{content:'✨';position:absolute;left:-30px;font-size:1.5rem;animation:sparkle 3s ease-in-out infinite}
+    .logo span{color:var(--secondary);display:inline-block;animation:glowWave 2.6s ease-in-out infinite}
+    @keyframes glowWave{0%,100%{text-shadow:0 0 8px rgba(250,204,21,.6);transform:translateY(0) rotate(0deg)}25%{text-shadow:0 0 16px rgba(250,204,21,.9);transform:translateY(-2px) rotate(1deg)}50%{text-shadow:0 0 20px rgba(250,204,21,1);transform:translateY(-1px) rotate(-1deg)}75%{text-shadow:0 0 16px rgba(250,204,21,.9);transform:translateY(-2px) rotate(1deg)}}
+    @keyframes sparkle{0%,100%{opacity:.5;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}
+    
+    .nav-links{display:flex;gap:1.2rem;align-items:center}
+    .nav-links a{color:#fff;text-decoration:none;font-weight:600;font-size:1rem;position:relative}
+    .nav-links a::after{content:'';position:absolute;width:0;height:2px;bottom:-5px;left:0;background:var(--secondary);transition:width .3s ease}
+    .nav-links a:hover::after,.nav-links a.active::after{width:100%}
+    .nav-links a:hover,.nav-links a.active{color:var(--secondary)}
+    .search-bar{display:flex;align-items:center;background:rgba(255,255,255,.1);border-radius:var(--radius);padding:.45rem .8rem}
+    .search-bar input{border:none;outline:none;background:transparent;color:#fff;font-size:.95rem;margin-left:.5rem}
+    .search-bar input::placeholder{color:rgba(255,255,255,.7)}
+
+/* Lang Switcher */
+    .lang-switch{display:flex;align-items:center;gap:.5rem;color:#fff}
+    .lang-switch select{appearance:none;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:.4rem .8rem;font-weight:600;cursor:pointer}
+
+/* Enhanced Burger Menu */
+    .burger-menu{display:none;flex-direction:column;justify-content:space-between;width:30px;height:21px;cursor:pointer;z-index:1001;padding:3px}
+    .burger-menu span{display:block;height:3px;width:100%;background:#fff;border-radius:3px;transition:all .3s ease;transform-origin:center;box-shadow:0 0 3px rgba(255,255,255,.5)}
+    .burger-menu.open span:nth-child(1){transform:translateY(9px) rotate(45deg)}
+    .burger-menu.open span:nth-child(2){opacity:0}
+    .burger-menu.open span:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+    
+    @media (max-width:768px){
+      header{padding:0.6rem 3vw}
+      .burger-menu{display:flex}
+      .nav-links{position:fixed;top:0;right:-100%;width:80%;max-width:300px;height:100vh;background:var(--primary);flex-direction:column;padding:4rem 2rem;transition:right .3s ease;z-index:1000;box-shadow:-5px 0 15px rgba(0,0,0,.2)}
+      .nav-links.active{right:0}
+      .search-bar{margin-top:1rem;width:100%}
+      .logo{font-size:1.8rem}
+    }
+
+.logout-btn{background:var(--danger);color:#fff;border:none;border-radius:var(--radius);padding:.5rem .9rem;font-size:.9rem;font-weight:700;cursor:pointer;display:none}
+    .logout-btn:hover{background:#dc2626;transform:translateY(-2px);box-shadow:var(--shadow-md)}
+
+/* Enhanced Hero Section with Image Slider */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 5vw;overflow:hidden;background:#000}
+    .image-slider{position:absolute;inset:0;z-index:1}
+    .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease-in-out;background-size:cover;background-position:center}
+    .slide.active{opacity:1}
+    .slide::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(1px)}
+    
+    /* Glass Hover Background Effect */
+    .slide::after{content:'';position:absolute;inset:0;background:linear-gradient(45deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.05) 100%);opacity:0;transition:opacity .8s ease}
+    .slide:hover::after{opacity:1}
+    
+    .slide-content{position:absolute;bottom:80px;left:50px;color:#fff;z-index:3;max-width:400px}
+    .slide-title{font-family:'Playfair Display',serif;font-size:2.5rem;margin-bottom:1rem;text-shadow:2px 2px 4px rgba(0,0,0,.7)}
+    .slide-description{font-size:1.1rem;margin-bottom:1.5rem;text-shadow:1px 1px 2px rgba(0,0,0,.7)}
+    .slide-btn{background:var(--secondary);color:var(--primary);border:none;padding:.8rem 1.5rem;border-radius:25px;font-size:1rem;font-weight:700;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(0,0,0,.3)}
+    .slide-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+    
+    /* Navigation Controls */
+    .slider-nav{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:3}
+    .nav-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;transition:.3s}
+    .nav-dot.active{background:var(--secondary);transform:scale(1.2)}
+    
+    .slider-arrows{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:100%;display:flex;justify-content:space-between;padding:0 30px;pointer-events:none}
+    .arrow{background:rgba(255,255,255,.2);color:#fff;border:none;width:50px;height:50px;border-radius:50%;font-size:1.5rem;cursor:pointer;transition:.3s;pointer-events:all;backdrop-filter:blur(10px)}
+    .arrow:hover{background:rgba(255,255,255,.4);transform:scale(1.1)}
+    
+    .hero-content{position:relative;z-index:2;max-width:800px;text-align:center;animation:fadeInUp 1s ease-out}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .hero h1{font-family:'Playfair Display',serif;font-size:3rem;margin-bottom:1.1rem;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,.3);color:#fff}
+    .hero p{font-size:1.1rem;margin-bottom:1.6rem;max-width:620px;margin-inline:auto;opacity:.95;color:#fff}
+    .cta-btn{background:var(--secondary);color:var(--primary);border:none;padding:1rem 2.2rem;border-radius:50px;font-size:1.1rem;font-weight:700;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(0,0,0,.2)}
+    .cta-btn:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+    
+    @media (max-width:768px){
+      .slide-content{bottom:120px;left:20px;right:20px;max-width:none;text-align:center}
+      .slide-title{font-size:1.8rem}
+      .slide-description{font-size:1rem}
+      .hero h1{font-size:2.2rem}
+    }
+
+/* Enhanced Glass Background Effects */
+.section{padding:4rem 5vw;max-width:1400px;margin:0 auto;position:relative;flex:1}
+    .section::before{
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.7) 100%);
+      backdrop-filter:blur(15px);z-index:1;border-radius:var(--radius-lg);
+      border:1px solid rgba(255,255,255,.3);
+      box-shadow:0 8px 32px rgba(0,0,0,.1);
+    }
+    .section>*{position:relative;z-index:2}
+    
+    /* Random Background Images for Glass Effect */
+    .section.bg-random-1::before{background-image:url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/Friendly%20Cleaner%20in%20Bright%20Living%20Room.jpg?alt=media&token=fe100580-2459-49b9-8b1d-d1768540d82d');background-size:cover;background-position:center;opacity:.15}
+    .section.bg-random-2::before{background-image:url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2030%2C%202025%2C%2007_46_36%20PM.jpg?alt=media&token=aca0f45a-1e2e-4396-b789-190d7297f33b');background-size:cover;background-position:center;opacity:.15}
+    .section.bg-random-3::before{background-image:url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2029%2C%202025%2C%2007_13_51%20PM.jpg?alt=media&token=1699486a-a397-4dcb-a5f1-fc7a9a397489');background-size:cover;background-position:center;opacity:.15}
+    
+    .section-title{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--primary);text-align:center;margin-bottom:1.6rem}
+    .section-title::after{content:'';display:block;width:100px;height:3px;background:var(--secondary);margin:1rem auto}
+
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.6rem;justify-items:center}
+    .service-card{background:rgba(255,255,255,.95);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:1.6rem;text-align:center;transition:.3s;cursor:pointer;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3)}
+    .service-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg);background:rgba(255,255,255,1)}
+    .service-card img{width:76px;height:76px;object-fit:contain;margin-bottom:1rem}
+    .service-card h3{color:var(--primary);font-size:1.35rem;margin-bottom:.6rem}
+    .service-card ul{list-style:none;padding:0;color:var(--text-light);font-size:.98rem}
+    .consultation-note{font-size:.9rem;color:var(--danger);margin-top:.6rem;font-style:italic}
+    .btn,.consultation-btn{background:var(--primary);color:#fff;border:none;border-radius:var(--radius);padding:.8rem 1.2rem;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:.7rem;transition:.2s;min-width:150px}
+    .btn:hover,.consultation-btn:hover{background:var(--secondary);color:var(--primary);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+    .cancel-btn{background:var(--danger);color:#fff;border:none;border-radius:var(--radius);padding:.8rem 1.2rem;font-weight:700}
+    .cancel-btn:hover{background:#dc2626;transform:translateY(-2px);box-shadow:var(--shadow-md)}
+
+/* Enhanced Forms with Glass Effect */
+    .booking-form,.login-form,.register-form,.consultation-form{background:rgba(255,255,255,.95);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:2rem;max-width:680px;margin:1.2rem auto;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(15px)}
+    .form-group{margin-bottom:1rem;position:relative}
+    .form-group label{display:block;font-weight:700;margin-bottom:.55rem;color:var(--primary)}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:.9rem;border-radius:var(--radius);border:1px solid var(--accent-dark);background:rgba(255,255,255,.95);transition:.2s}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary-light);box-shadow:0 0 0 3px rgba(24,119,242,.18);outline:none;background:#fff}
+    .checkbox-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+    .checkbox-item{background:rgba(255,255,255,.95);border-radius:var(--radius);padding:.8rem;display:flex;align-items:center;gap:.6rem;border:1px solid var(--accent-dark);box-shadow:var(--shadow-md)}
+    .date-picker-wrapper{position:relative}
+    .date-picker-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--primary);cursor:pointer;z-index:3}
+
+/* Enhanced Calendar with Mobile Fix */
+    .calendar-popup{display:none;position:absolute;top:100%;left:0;width:100%;max-width:320px;background:rgba(255,255,255,.98);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:1rem;z-index:1000;margin-top:.4rem;backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.3)}
+    .calendar-popup.show{display:block}
+    .calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+    .calendar-title{font-weight:700;color:var(--primary)}
+    .calendar-nav{display:flex;gap:.5rem}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem}
+    .calendar-day-header{font-weight:700;font-size:.8rem;color:var(--primary);text-align:center}
+    .calendar-day{text-align:center;padding:.45rem;border-radius:6px;cursor:pointer;transition:.2s}
+    .calendar-day:hover{background:var(--primary-lighter)}
+    .calendar-day.disabled{color:#ccc;cursor:not-allowed}
+    .calendar-day.booked{color:#ccc;text-decoration:line-through;cursor:not-allowed}
+    .calendar-day.selected{background:var(--primary);color:#fff}
+    .calendar-day.today{font-weight:700;color:var(--primary)}
+
+/* Fixed Mobile Slot Options */
+.slot-options{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}
+    .slot-info-popup{
+      display:none;position:fixed;width:90vw;max-width:320px;
+      background:rgba(255,255,255,.98);border-radius:var(--radius);
+      box-shadow:var(--shadow-lg);padding:1rem;z-index:1001;
+      backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.3);
+      top:50%;left:50%;transform:translate(-50%,-50%);
+    }
+    
+    @media (max-width:768px) {
+      .slot-info-popup{
+        position:fixed !important;
+        top:50% !important;
+        left:50% !important;
+        transform:translate(-50%,-50%) !important;
+        margin:0 !important;
+        width:85vw !important;
+        max-height:80vh;
+        overflow-y:auto;
+      }
+    }
+
+.time-slot-container{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .time-slot{padding:6px 10px;border-radius:6px;background:var(--primary-lighter);cursor:pointer}
+    .time-slot:hover{background:var(--primary-light);color:#fff}
+    .time-slot.selected{background:var(--primary);color:#fff}
+    .time-slot.booked{background:#e5e7eb;color:#9ca3af;cursor:not-allowed;text-decoration:line-through}
+
+.time-counter{background:var(--secondary-light);color:var(--primary);font-weight:700;border-radius:var(--radius);padding:1rem;text-align:center;margin:1rem 0;box-shadow:var(--shadow-md)}
+
+/* Testimonials */
+    .testimonials{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;justify-items:center}
+    .testimonial-card{background:rgba(255,255,255,.95);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:1.6rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;min-height:280px;max-width:520px;width:100%;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3)}
+    .testimonial-card img{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--secondary)}
+    .testimonial-card .name{font-weight:700;color:var(--primary)}
+    .testimonial-card .feedback{color:var(--text-light);min-height:86px;max-width:90%;text-align:center;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Interactive stars */
+    #ratingStars .star{color:#d1d5db;transition:.15s;font-size:2rem}
+    #ratingStars .star.active{color:var(--secondary)}
+    #ratingStars .star:hover{transform:scale(1.1)}
+
+/* Enhanced Tables (Admin) */
+    .admin-wrap{display:grid;gap:1.8rem}
+    .admin-card{background:rgba(255,255,255,.95);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:1.2rem;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3)}
+    .customer-table{width:100%;border-collapse:collapse;margin-top:1rem;background:rgba(255,255,255,.98);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-md)}
+    .customer-table th,.customer-table td{padding:1rem;text-align:left;border-bottom:1px solid var(--accent-dark);vertical-align:top;word-wrap:break-word;max-width:200px}
+    .customer-table th{background:var(--primary);color:#fff;font-weight:700;position:sticky;top:0;white-space:nowrap}
+    .customer-table tr:hover{background:var(--accent-dark)}
+    .action-btn{padding:.5rem .8rem;border-radius:6px;font-size:.85rem;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:.3rem;margin:.2rem;white-space:nowrap}
+    .action-btn.hide{background:#f59e0b;color:#fff}.action-btn.show{background:#10b981;color:#fff}.action-btn.delete{background:#ef4444;color:#fff}
+    .action-btn.primary{background:#2563eb;color:#fff}
+    .action-btn.gray{background:#6b7280;color:#fff}
+
+.payment-status{padding:.35rem .7rem;border-radius:8px;font-weight:700;text-align:center;display:inline-block}
+    .payment-status.paid{background:#dcfce7;color:#166534}
+    .payment-status.pending{background:#fef3c7;color:#92400e}
+    .payment-status.final{background:#dbeafe;color:#1e40af}
+
+.payment-methods{margin:1rem 0;border:1px solid var(--accent-dark);border-radius:var(--radius);padding:1rem;background:rgba(255,255,255,.95)}
+    .payment-method{display:flex;align-items:center;margin-bottom:.7rem;padding:.7rem;border-radius:var(--radius);cursor:pointer;border:1px solid var(--accent-dark);background:rgba(255,255,255,.9)}
+    .payment-method.selected{border-color:var(--primary);background:rgba(24,119,242,.08)}
+    .payment-method input{margin-right:.8rem}
+    .payment-method-icon{width:40px;height:40px;margin-right:.8rem;object-fit:contain}
+
+.billplz-payment{text-align:center}
+    .billplz-qr-code{width:200px;height:200px;margin:1rem auto;border:1px solid #ddd;padding:10px;background:#fff}
+    .billplz-instructions{margin-top:.6rem;font-size:.9rem;color:var(--text-light)}
+
+/* Enhanced Modal */
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;align-items:center;justify-content:center;overflow-y:auto;padding:1rem}
+    .modal-content{background:rgba(255,255,255,.98);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:1.6rem;max-width:500px;width:92%;max-height:88vh;overflow-y:auto;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(15px);animation:slideIn .25s ease}
+    .modal-close{position:absolute;top:.6rem;right:.6rem;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text)}
+    @keyframes slideIn{from{transform:translateY(-12px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .invoice-modal{max-width:860px}
+
+.footer{background:var(--gradient);color:#fff;text-align:center;padding:2rem 5vw;margin-top:auto;box-shadow:0 -4px 15px rgba(0,0,0,.1)}
+    .footer a{color:var(--secondary-light);text-decoration:none}
+    .footer a:hover{color:#fff}
+
+.hidden{display:none !important}
+    .form-actions{display:flex;justify-content:space-between;gap:1rem;margin-top:1.2rem}
+    .error-message{color:var(--danger);font-size:.9rem;margin-top:.35rem;display:none}
+    .form-group.invalid .error-message{display:block}
+
+/* Gallery */
+    #galleryPage{min-height:calc(100vh - 200px)}
+    #galleryGrid{min-height:320px;display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:flex-start;margin-top:1rem}
+
+/* Responsive tweaks */
+    @media (max-width:900px){.hero h1{font-size:2.4rem}.services-grid,.testimonials{grid-template-columns:1fr}}
+    @media (max-width:600px){
+      nav{flex-direction:column;gap:.8rem}
+      .hero h1{font-size:2rem}
+      .section{padding:2rem 3vw}
+      .booking-form,.login-form,.register-form,.consultation-form{padding:1.2rem;max-width:100%}
+      .form-actions{flex-direction:column}
+      .modal-content{max-height:90vh;padding:1rem}
+      .customer-table{display:block;overflow-x:auto}
+      .customer-table th,.customer-table td{padding:.5rem;font-size:.9rem;min-width:120px}
+    }
+    
+    /* About Page Scrollable Sections */
+    .about-section{margin-bottom:3rem;padding:2rem;background:rgba(255,255,255,.9);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);backdrop-filter:blur(10px)}
+    .about-image-text{display:flex;gap:2rem;align-items:center;flex-wrap:wrap}
+    .about-image{flex:1;min-width:300px}
+    .about-text{flex:1;min-width:300px}
+    .about-image img{width:100%;height:300px;object-fit:cover;border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo" title="Glow & Go — bersinar semula!">Glow<span>&</span>Go</div>
+
+<div class="burger-menu" id="burgerMenu"><span></span><span></span><span></span></div>
+
+<div class="nav-links" id="navLinks">
+        <a href="#" class="active" data-page="home" data-i18n="nav.home">Home</a>
+        <a href="#" data-page="services" data-i18n="nav.services">Perkhidmatan</a>
+        <a href="#" data-page="about" data-i18n="nav.about">Tentang Kami</a>
+        <a href="#" data-page="gallery" data-i18n="nav.gallery">Galeri</a>
+        <a href="#" data-page="booking" data-i18n="nav.booking">Tempahan</a>
+        <a href="#" data-page="testimonials" data-i18n="nav.testimonials">Testimoni</a>
+        <a href="#" data-page="login" id="loginNav" data-i18n="nav.login">Log Masuk</a>
+        <a href="#" data-page="register" id="registerNav" data-i18n="nav.register">Daftar</a>
+        <a href="#" data-page="admin" id="adminNav" class="hidden" data-i18n="nav.admin">Admin</a>
+        <button class="logout-btn hidden" id="headerLogoutBtn" onclick="logout()" data-i18n="nav.logout">Log Keluar</button>
+      </div>
+
+<div style="display:flex;align-items:center;gap:1rem">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Cari servis..." aria-label="Search services">
+        </div>
+        <div class="lang-switch">
+          <i class="fa-solid fa-globe"></i>
+          <select id="langSelect" aria-label="Language">
+            <option value="ms">BM</option>
+            <option value="en">EN</option>
+            <option value="zh">中文</option>
+          </select>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+<!-- Enhanced Home with Image Slider -->
+  <section class="hero page" id="homePage">
+    <div class="image-slider" id="imageSlider">
+      <div class="slide active" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/Friendly%20Cleaner%20in%20Bright%20Living%20Room.jpg?alt=media&token=fe100580-2459-49b9-8b1d-d1768540d82d')">
+        <div class="slide-content">
+          <h2 class="slide-title">FAMILY HALL</h2>
+          <p class="slide-description">Ruang keluarga yang bersih dan mesra untuk keharmonian rumah tangga</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2030%2C%202025%2C%2007_46_36%20PM.jpg?alt=media&token=aca0f45a-1e2e-4396-b789-190d7297f33b')">
+        <div class="slide-content">
+          <h2 class="slide-title">LIVING HALL</h2>
+          <p class="slide-description">Hiasan dalaman yang gemilang dengan sentuhan profesional</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2030%2C%202025%2C%2007_37_32%20PM.jpg?alt=media&token=5931cdad-225a-4de7-aa08-098c2a6981f2')">
+        <div class="slide-content">
+          <h2 class="slide-title">PORCH AREA</h2>
+          <p class="slide-description">Kawasan masuk yang menawan dan berkelas tinggi</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2030%2C%202025%2C%2007_28_30%20PM.jpg?alt=media&token=23c8fb7e-68cd-4c8d-a70b-7b9506f0d6b8')">
+        <div class="slide-content">
+          <h2 class="slide-title">PLUMBING SERVICE</h2>
+          <p class="slide-description">Sistem paip air yang berkualiti dan tahan lama</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2030%2C%202025%2C%2007_20_27%20PM.jpg?alt=media&token=2c72c2c4-863f-471a-bde5-a4853743a05a')">
+        <div class="slide-content">
+          <h2 class="slide-title">PAINTING</h2>
+          <p class="slide-description">Warna-warni indah yang menyegarkan suasana rumah anda</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2029%2C%202025%2C%2007_33_22%20PM.jpg?alt=media&token=7ccd978d-d001-460e-932d-f149e7b5237f')">
+        <div class="slide-content">
+          <h2 class="slide-title">SOFT TOUCHING</h2>
+          <p class="slide-description">Sentuhan lembut yang memberikan keselesaan maksima</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2029%2C%202025%2C%2007_13_51%20PM.jpg?alt=media&token=1699486a-a397-4dcb-a5f1-fc7a9a397489')">
+        <div class="slide-content">
+          <h2 class="slide-title">KITCHEN GLOWING</h2>
+          <p class="slide-description">Dapur yang berkilau dan bersih untuk masakan yang lazat</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2029%2C%202025%2C%2007_04_38%20PM.jpg?alt=media&token=fda63dd7-5970-4e4b-8e77-dec57d5b4e78')">
+        <div class="slide-content">
+          <h2 class="slide-title">FRAGRANT AND COMFORTABLE</h2>
+          <p class="slide-description">Suasana wangi dan selesa untuk kehidupan yang berkualiti</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://firebasestorage.googleapis.com/v0/b/glow-n-go-b4de0.firebasestorage.app/o/ChatGPT%20Image%20Jul%2029%2C%202025%2C%2006_45_46%20PM.jpg?alt=media&token=aa5c3b94-b9b5-40ab-afac-20f4064d8954')">
+        <div class="slide-content">
+          <h2 class="slide-title">SHINING</h2>
+          <p class="slide-description">Kilau yang memukau dengan hasil yang sempurna</p>
+          <button class="slide-btn" onclick="showPage('about')">Tempah Sekarang</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="slider-arrows">
+      <button class="arrow" id="prevSlide">‹</button>
+      <button class="arrow" id="nextSlide">›</button>
+    </div>
+    
+    <div class="slider-nav" id="sliderNav">
+      <span class="nav-dot active" data-slide="0"></span>
+      <span class="nav-dot" data-slide="1"></span>
+      <span class="nav-dot" data-slide="2"></span>
+      <span class="nav-dot" data-slide="3"></span>
+      <span class="nav-dot" data-slide="4"></span>
+      <span class="nav-dot" data-slide="5"></span>
+      <span class="nav-dot" data-slide="6"></span>
+      <span class="nav-dot" data-slide="7"></span>
+      <span class="nav-dot" data-slide="8"></span>
+    </div>
+    
+    <div class="hero-content">
+      <h1 data-i18n="hero.title">Servis Pembersihan Rumah & Pejabat</h1>
+      <p data-i18n="hero.subtitle">Pasukan terlatih kami membuat ruang anda bersinar—bersih, segar, dan menyenangkan.</p>
+      <button class="cta-btn" onclick="showPage('booking')" data-i18n="cta.book">Tempah Sekarang</button>
+    </div>
+  </section>
